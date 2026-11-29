@@ -7,6 +7,7 @@ import rehypePrism from "rehype-prism-plus";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import remarkMath from 'remark-math'
+import remarkGfm from 'remark-gfm'
 import rehypeKatex from 'rehype-katex'
 import remarkMathDisplayDollars from './src/lib/remark-math-display-dollars.js'
 import blogIndex from './build/blogIndex';
@@ -22,6 +23,7 @@ export default defineConfig(({ mode }) => ({
     blogIndex(),
     mdx({
       remarkPlugins: [
+        remarkGfm,
         remarkMath,
         remarkMathDisplayDollars
       ],
