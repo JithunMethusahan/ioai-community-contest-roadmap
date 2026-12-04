@@ -6,7 +6,7 @@ Linear Regression is the fastest continuous-prediction baseline, a standard head
 
 ## 1. Formulation & Loss (IOAI Theory)
 
-\(\hat{y} = Xw + b\)
+ŷ = Xw + b
 
 - **MSE (\(\ell_2\)):** \(\frac{1}{n}\lVert y-Xw\rVert_2^2\) — smooth; predicts the conditional mean \(E[y\mid x]\); sensitive to outliers.
 - **MAE (\(\ell_1\)):** \(\frac{1}{n}\sum_i |y_i-\hat{y}_i|\) — predicts the conditional median; robust to outliers; non-differentiable at zero.
@@ -20,7 +20,7 @@ w^*_{\mathrm{OLS}}=(X^\top X)^{-1}X^\top y
 w^*_{\mathrm{Ridge}}=(X^\top X+\alpha I)^{-1}X^\top y
 \]
 
-- **Invertibility condition:** The OLS normal-equation inverse requires \(X\) to have full column rank: \(\operatorname{rank}(X)=p\), with \(n\geq p\). It fails when \(p>n\) or columns are linearly dependent.
+- **Invertibility condition:** The OLS normal-equation inverse requires \(X\) to have full column rank: rank(X) = p, with \(n\geq p\). It fails when \(p>n\) or columns are linearly dependent.
 - **Why Ridge fixes it:** For \(\alpha>0\), adding \(\alpha I\) shifts the eigenvalues of \(X^\top X\) by \(\alpha\), making \(X^\top X+\alpha I\) positive definite and invertible.
 - **Complexity:** A direct solve costs approximately \(O(np^2+p^3)\); Gradient Descent costs \(O(np)\) per step.
 
