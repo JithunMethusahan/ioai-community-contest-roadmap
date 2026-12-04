@@ -8,9 +8,9 @@ Linear Regression is the fastest continuous-prediction baseline, a standard head
 
 ŷ = Xw + b
 
-- **MSE (\(\ell_2\)):** \(\frac{1}{n}\lVert y-Xw\rVert_2^2\) — smooth; predicts the conditional mean \(E[y\mid x]\); sensitive to outliers.
-- **MAE (\(\ell_1\)):** \(\frac{1}{n}\sum_i |y_i-\hat{y}_i|\) — predicts the conditional median; robust to outliers; non-differentiable at zero.
-- **Huber:** Quadratic for \(|r|\leq\delta\), linear for \(|r|>\delta\) — combines a smooth center with more robust treatment of large residuals.
+- **MSE (L2):** \(\frac{1}{n}\lVert y-Xw\rVert_2^2\) — smooth; predicts the conditional mean \(E[y\mid x]\); sensitive to outliers.
+- **MAE (L1):** \(\frac{1}{n}\sum_i |y_i-\hat{y}_i|\) — predicts the conditional median; robust to outliers; non-differentiable at zero.
+- **Huber:** Quadratic for `|r| ≤ δ`, linear for `|r| > δ` — combines a smooth center with more robust treatment of large residuals.
 
 ## 2. Normal Equation vs. Ridge Fix (IOAI Theory)
 
@@ -20,13 +20,13 @@ w^*_{\mathrm{OLS}}=(X^\top X)^{-1}X^\top y
 w^*_{\mathrm{Ridge}}=(X^\top X+\alpha I)^{-1}X^\top y
 \]
 
-- **Invertibility condition:** The OLS normal-equation inverse requires \(X\) to have full column rank: rank(X) = p, with \(n\geq p\). It fails when \(p>n\) or columns are linearly dependent.
-- **Why Ridge fixes it:** For \(\alpha>0\), adding \(\alpha I\) shifts the eigenvalues of \(X^\top X\) by \(\alpha\), making \(X^\top X+\alpha I\) positive definite and invertible.
+- **Invertibility condition:** The OLS normal-equation inverse requires \(X\) to have full column rank: rank(X) = p, with `n ≥ p`. It fails when `p > n` or columns are linearly dependent.
+- **Why Ridge fixes it:** For `α > 0`, adding `αI` shifts the eigenvalues of `XᵀX` by \(\alpha\), making \(X^\top X+\alpha I\) positive definite and invertible.
 - **Complexity:** A direct solve costs approximately \(O(np^2+p^3)\); Gradient Descent costs \(O(np)\) per step.
 
 ## 3. High-ROI IOAI Practice Uses
 
-- **Linear Probing:** On small labeled sets (\(N<1000\)), frozen embeddings + \`StandardScaler\` + \`RidgeCV\` can be a strong alternative to fine-tuning.
+- **Linear Probing:** On small labeled sets (`N < 1000`), frozen embeddings + \`StandardScaler\` + \`RidgeCV\` can be a strong alternative to fine-tuning.
 - **Extrapolation:** Tree ensembles produce piecewise-constant predictions beyond the training range; Linear/Ridge models can extrapolate a learned trend.
 - **OOF Blending:** Linear/Ridge regression is a simple, low-variance meta-learner for stacking out-of-fold predictions.
 
@@ -34,9 +34,9 @@ w^*_{\mathrm{Ridge}}=(X^\top X+\alpha I)^{-1}X^\top y
 
 | **Variant / Param** | **Increasing Param** | **Bias** | **Variance** | **Behavior** |
 | --- | --- | --- | --- | --- |
-| **PolynomialFeatures** | \`degree\` ↑ | ↓ | ↑ | Captures curves; feature dimensions grow as \(\binom{p+d}{d}\) (including the bias term). |
-| **Ridge (\(\ell_2\))** | \`alpha\` ↑ | ↑ | ↓ | Smoothly shrinks weights; coefficients are generally not exactly zero. |
-| **Lasso (\(\ell_1\))** | \`alpha\` ↑ | ↑ | ↓ | Can drive less useful coefficients to exactly zero, producing sparse models. |
+| **PolynomialFeatures** | \`degree\` ↑ | ↓ | ↑ | Captures curves; feature dimensions grow as `C(p+d, d)` (including the bias term). |
+| **Ridge (L2)** | \`alpha\` ↑ | ↑ | ↓ | Smoothly shrinks weights; coefficients are generally not exactly zero. |
+| **Lasso (L1)** | \`alpha\` ↑ | ↑ | ↓ | Can drive less useful coefficients to exactly zero, producing sparse models. |
 | **HuberRegressor** | \`epsilon\` ↓ | ↑ slightly | ↓ | Becomes more robust to large residuals and corrupted target labels. |
 
 **Important notes:**
@@ -46,7 +46,7 @@ w^*_{\mathrm{Ridge}}=(X^\top X+\alpha I)^{-1}X^\top y
 
 ## 5. Contest Fixes
 
-1. **Collinear or \(p>n\) features:** Switch OLS to \`RidgeCV\` (L2 regularization).
+1. **Collinear or `p > n` features:** Switch OLS to \`RidgeCV\` (L2 regularization).
 2. **Only a few informative features:** Try Lasso or ElasticNet for sparse coefficients.
 3. **Curved targets / non-linearity:** Add \`PolynomialFeatures(degree=2)\` + Ridge, or switch to model ensembles.
 4. **Heavy-tailed target outliers:** Fit on \`np.log1p(y)\` and invert predictions with \`np.expm1\`, or use \`HuberRegressor\`.
@@ -55,7 +55,7 @@ w^*_{\mathrm{Ridge}}=(X^\top X+\alpha I)^{-1}X^\top y
 
 | **Scenario** | **Symptom** | **Fix** |
 | --- | --- | --- |
-| **\(p>n\) / collinearity** | Singular \(X^\top X\), unstable weights | Use \`RidgeCV\` (the \(\alpha I\) fix). |
+| **`p > n` / collinearity** | Singular `XᵀX`, unstable weights | Use \`RidgeCV\` (the `αI` fix). |
 | **Tiny labeled set + backbone** | Fine-tuning overfits | Frozen embeddings + \`StandardScaler\` + \`RidgeCV\`. |
 | **Extreme target spikes** | MSE overreacts | \`HuberRegressor\` or \`np.log1p(y)\`. |
 | **Test exceeds train range** | Tree predictions plateau | Linear/Ridge extrapolation. |
