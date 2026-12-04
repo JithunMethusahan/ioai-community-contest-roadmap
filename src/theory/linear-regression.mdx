@@ -1,0 +1,80 @@
+<div className="regularization-cheatsheet">
+
+## Why We Need It
+
+Linear Regression is the fastest continuous-prediction baseline, a standard head for **linear probing** on frozen embeddings (CLIP, ResNet, BERT, HuBERT), and a frequent **IOAI Theory** topic involving matrix invertibility and regularization.
+
+## 1. Formulation & Loss (IOAI Theory)
+
+\(\hat{y} = Xw + b\)
+
+- **MSE (\(\ell_2\)):** \(\frac{1}{n}\lVert y-Xw\rVert_2^2\) — smooth; predicts the conditional mean \(E[y\mid x]\); sensitive to outliers.
+- **MAE (\(\ell_1\)):** \(\frac{1}{n}\sum_i |y_i-\hat{y}_i|\) — predicts the conditional median; robust to outliers; non-differentiable at zero.
+- **Huber:** Quadratic for \(|r|\leq\delta\), linear for \(|r|>\delta\) — combines a smooth center with more robust treatment of large residuals.
+
+## 2. Normal Equation vs. Ridge Fix (IOAI Theory)
+
+\[
+w^*_{\mathrm{OLS}}=(X^\top X)^{-1}X^\top y
+\quad\longrightarrow\quad
+w^*_{\mathrm{Ridge}}=(X^\top X+\alpha I)^{-1}X^\top y
+\]
+
+- **Invertibility condition:** The OLS normal-equation inverse requires \(X\) to have full column rank: \(\operatorname{rank}(X)=p\), with \(n\geq p\). It fails when \(p>n\) or columns are linearly dependent.
+- **Why Ridge fixes it:** For \(\alpha>0\), adding \(\alpha I\) shifts the eigenvalues of \(X^\top X\) by \(\alpha\), making \(X^\top X+\alpha I\) positive definite and invertible.
+- **Complexity:** A direct solve costs approximately \(O(np^2+p^3)\); Gradient Descent costs \(O(np)\) per step.
+
+## 3. High-ROI IOAI Practice Uses
+
+- **Linear Probing:** On small labeled sets (\(N<1000\)), frozen embeddings + \`StandardScaler\` + \`RidgeCV\` can be a strong alternative to fine-tuning.
+- **Extrapolation:** Tree ensembles produce piecewise-constant predictions beyond the training range; Linear/Ridge models can extrapolate a learned trend.
+- **OOF Blending:** Linear/Ridge regression is a simple, low-variance meta-learner for stacking out-of-fold predictions.
+
+## 4. Parameter & Variant Behavior
+
+| **Variant / Param** | **Increasing Param** | **Bias** | **Variance** | **Behavior** |
+| --- | --- | --- | --- | --- |
+| **PolynomialFeatures** | \`degree\` ↑ | ↓ | ↑ | Captures curves; feature dimensions grow as \(\binom{p+d}{d}\) (including the bias term). |
+| **Ridge (\(\ell_2\))** | \`alpha\` ↑ | ↑ | ↓ | Smoothly shrinks weights; coefficients are generally not exactly zero. |
+| **Lasso (\(\ell_1\))** | \`alpha\` ↑ | ↑ | ↓ | Can drive less useful coefficients to exactly zero, producing sparse models. |
+| **HuberRegressor** | \`epsilon\` ↓ | ↑ slightly | ↓ | Becomes more robust to large residuals and corrupted target labels. |
+
+**Important notes:**
+
+- **\`alpha\` vs. \`C\` trap:** Larger \`alpha\` means **stronger** regularization in Ridge/Lasso. Larger \`C\` means **weaker** regularization in LogisticRegression/SVM.
+- **Mandatory scaling:** Put \`StandardScaler()\` inside the cross-validation pipeline before Ridge/Lasso; otherwise feature units distort the penalty.
+
+## 5. Contest Fixes
+
+1. **Collinear or \(p>n\) features:** Switch OLS to \`RidgeCV\` (L2 regularization).
+2. **Only a few informative features:** Try Lasso or ElasticNet for sparse coefficients.
+3. **Curved targets / non-linearity:** Add \`PolynomialFeatures(degree=2)\` + Ridge, or switch to model ensembles.
+4. **Heavy-tailed target outliers:** Fit on \`np.log1p(y)\` and invert predictions with \`np.expm1\`, or use \`HuberRegressor\`.
+
+## 6. Quick Summary
+
+| **Scenario** | **Symptom** | **Fix** |
+| --- | --- | --- |
+| **\(p>n\) / collinearity** | Singular \(X^\top X\), unstable weights | Use \`RidgeCV\` (the \(\alpha I\) fix). |
+| **Tiny labeled set + backbone** | Fine-tuning overfits | Frozen embeddings + \`StandardScaler\` + \`RidgeCV\`. |
+| **Extreme target spikes** | MSE overreacts | \`HuberRegressor\` or \`np.log1p(y)\`. |
+| **Test exceeds train range** | Tree predictions plateau | Linear/Ridge extrapolation. |
+
+## Starter Code
+
+\`\`\`python
+import numpy as np
+from sklearn.linear_model import RidgeCV
+from sklearn.model_selection import KFold, cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+# IOAI baseline: linear probe on frozen embeddings or continuous tabular features
+pipe = make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-3, 4, 20)))
+
+cv = KFold(n_splits=5, shuffle=True, random_state=42)
+rmse = -cross_val_score(pipe, X, y, cv=cv, scoring="neg_root_mean_squared_error")
+print(f"5-Fold RMSE: {rmse.mean():.4f} ± {rmse.std():.4f}")
+\`\`\`
+
+</div>
