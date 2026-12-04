@@ -22,7 +22,7 @@ Linear Regression is the fastest continuous-prediction baseline, a standard head
 
 ## 3. High-ROI IOAI Practice Uses
 
-- **Linear Probing:** On small labeled sets (`N < 1000`), frozen embeddings + \`StandardScaler\` + \`RidgeCV\` can be a strong alternative to fine-tuning.
+- **Linear Probing:** On small labeled sets (`N < 1000`), frozen embeddings + `StandardScaler` + `RidgeCV` can be a strong alternative to fine-tuning.
 - **Extrapolation:** Tree ensembles produce piecewise-constant predictions beyond the training range; Linear/Ridge models can extrapolate a learned trend.
 - **OOF Blending:** Linear/Ridge regression is a simple, low-variance meta-learner for stacking out-of-fold predictions.
 
@@ -30,35 +30,35 @@ Linear Regression is the fastest continuous-prediction baseline, a standard head
 
 | **Variant / Param** | **Increasing Param** | **Bias** | **Variance** | **Behavior** |
 | --- | --- | --- | --- | --- |
-| **PolynomialFeatures** | \`degree\` ↑ | ↓ | ↑ | Captures curves; feature dimensions grow as `C(p+d, d)` (including the bias term). |
-| **Ridge (L2)** | \`alpha\` ↑ | ↑ | ↓ | Smoothly shrinks weights; coefficients are generally not exactly zero. |
-| **Lasso (L1)** | \`alpha\` ↑ | ↑ | ↓ | Can drive less useful coefficients to exactly zero, producing sparse models. |
-| **HuberRegressor** | \`epsilon\` ↓ | ↑ slightly | ↓ | Becomes more robust to large residuals and corrupted target labels. |
+| **PolynomialFeatures** | `degree` ↑ | ↓ | ↑ | Captures curves; feature dimensions grow as `C(p+d, d)` (including the bias term). |
+| **Ridge (L2)** | `alpha` ↑ | ↑ | ↓ | Smoothly shrinks weights; coefficients are generally not exactly zero. |
+| **Lasso (L1)** | `alpha` ↑ | ↑ | ↓ | Can drive less useful coefficients to exactly zero, producing sparse models. |
+| **HuberRegressor** | `epsilon` ↓ | ↑ slightly | ↓ | Becomes more robust to large residuals and corrupted target labels. |
 
 **Important notes:**
 
-- **\`alpha\` vs. \`C\` trap:** Larger \`alpha\` means **stronger** regularization in Ridge/Lasso. Larger \`C\` means **weaker** regularization in LogisticRegression/SVM.
-- **Mandatory scaling:** Put \`StandardScaler()\` inside the cross-validation pipeline before Ridge/Lasso; otherwise feature units distort the penalty.
+- **`alpha` vs. `C` trap:** Larger `alpha` means **stronger** regularization in Ridge/Lasso. Larger `C` means **weaker** regularization in LogisticRegression/SVM.
+- **Mandatory scaling:** Put `StandardScaler()` inside the cross-validation pipeline before Ridge/Lasso; otherwise feature units distort the penalty.
 
 ## 5. Contest Fixes
 
-1. **Collinear or `p > n` features:** Switch OLS to \`RidgeCV\` (L2 regularization).
+1. **Collinear or `p > n` features:** Switch OLS to `RidgeCV` (L2 regularization).
 2. **Only a few informative features:** Try Lasso or ElasticNet for sparse coefficients.
-3. **Curved targets / non-linearity:** Add \`PolynomialFeatures(degree=2)\` + Ridge, or switch to model ensembles.
-4. **Heavy-tailed target outliers:** Fit on \`np.log1p(y)\` and invert predictions with \`np.expm1\`, or use \`HuberRegressor\`.
+3. **Curved targets / non-linearity:** Add `PolynomialFeatures(degree=2)` + Ridge, or switch to model ensembles.
+4. **Heavy-tailed target outliers:** Fit on `np.log1p(y)` and invert predictions with `np.expm1`, or use `HuberRegressor`.
 
 ## 6. Quick Summary
 
 | **Scenario** | **Symptom** | **Fix** |
 | --- | --- | --- |
-| **`p > n` / collinearity** | Singular `XᵀX`, unstable weights | Use \`RidgeCV\` (the `αI` fix). |
-| **Tiny labeled set + backbone** | Fine-tuning overfits | Frozen embeddings + \`StandardScaler\` + \`RidgeCV\`. |
-| **Extreme target spikes** | MSE overreacts | \`HuberRegressor\` or \`np.log1p(y)\`. |
+| **`p > n` / collinearity** | Singular `XᵀX`, unstable weights | Use `RidgeCV` (the `αI` fix). |
+| **Tiny labeled set + backbone** | Fine-tuning overfits | Frozen embeddings + `StandardScaler` + `RidgeCV`. |
+| **Extreme target spikes** | MSE overreacts | `HuberRegressor` or `np.log1p(y)`. |
 | **Test exceeds train range** | Tree predictions plateau | Linear/Ridge extrapolation. |
 
 ## Starter Code
 
-\`\`\`python
+```python
 import numpy as np
 from sklearn.linear_model import RidgeCV
 from sklearn.model_selection import KFold, cross_val_score
@@ -71,6 +71,6 @@ pipe = make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-3, 4, 20)))
 cv = KFold(n_splits=5, shuffle=True, random_state=42)
 rmse = -cross_val_score(pipe, X, y, cv=cv, scoring="neg_root_mean_squared_error")
 print(f"5-Fold RMSE: {rmse.mean():.4f} ± {rmse.std():.4f}")
-\`\`\`
+```
 
 </div>
